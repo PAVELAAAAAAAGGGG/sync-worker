@@ -1,0 +1,26 @@
+name: sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/20 * * * *'
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sync-worker
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python node_hunter.py --token "$GH_PAT" --tg-token "$TG_TOKEN" --tg-chat "$TG_CHAT" --shard ${{ matrix.shard }} --hours 5.5
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
